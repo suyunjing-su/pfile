@@ -61,24 +61,6 @@ jobs:
         mv caddy.arm64 Packages/caddy/caddy.arm64
         rm -f caddy.arm64
         
-    - name: Get Cloudflared-Freebsd
-      run: |
-        rm -rf Packages/cloudflared-freebsd/cloudflared.freebsd
-        curl -L https://cloudflared.bowring.uk/binaries/cloudflared-freebsd-latest.7z -o cloudflared.7z
-        7z x cloudflared.7z
-        mv temp/* .
-        rm -rf cloudflared.7z
-
-    - name: Rename cloudflared file
-      run: |
-        for file in *cloudflared-freebsd*; do
-          if [ -f "$file" ]; then
-            mv "$file" cloudflared.freebsd
-          fi
-          mv cloudflared.freebsd Packages/cloudflared-freebsd/cloudflared.freebsd
-          rm -rf cloudflared-freebsd
-        done
-        
     - name: Commit and Push to Repo
       continue-on-error: true
       run: |
@@ -94,7 +76,7 @@ jobs:
         github_token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Delete old workflow runs
-      uses: Suyunmeng/delete-old-workflow-runs@main
+      uses: MajorScruffy/delete-old-workflow-runs@v0.3.0
       env:
         GITHUB_TOKEN: ${{ github.token }}
       with:
