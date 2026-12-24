@@ -52,9 +52,9 @@ jobs:
     - name: Get Caddy Server  
       run: |
         rm -rf Packages/caddy/caddy.amd64 Packages/caddy/caddy.arm64
-        URL=https://caddyserver.com/api/download?os=linux&arch=amd64&p=github.com%2Fmholt%2Fcaddy-l4
+        URL="https://caddyserver.com/api/download?os=linux&arch=amd64&p=github.com%2Fmholt%2Fcaddy-l4"
         wget -O caddy.amd64 ${URL}
-        URL=https://caddyserver.com/api/download?os=linux&arch=arm64&p=github.com%2Fmholt%2Fcaddy-l4
+        URL="https://caddyserver.com/api/download?os=linux&arch=arm64&p=github.com%2Fmholt%2Fcaddy-l4"
         wget -O caddy.arm64 ${URL}
         mv caddy.amd64 Packages/caddy/caddy.amd64
         rm -rf caddy.amd64
