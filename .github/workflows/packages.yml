@@ -49,19 +49,22 @@ jobs:
         mv wireproxy Packages/wireproxy/wireproxy.arm64
         rm -rf wireproxy.arm64.tar.gz wireproxy
 
-    - name: Get Caddy Server  
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: stable
+
+    - name: Get Caddy Server
       run: |
         rm -rf Packages/caddy/caddy.amd64 Packages/caddy/caddy.arm64
-        URL="https://caddyserver.com/api/download?os=linux&arch=amd64&p=github.com%2Fmholt%2Fcaddy-l4"
-        wget -O caddy.amd64 ${URL}
-        URL="https://caddyserver.com/api/download?os=linux&arch=arm64&p=github.com%2Fmholt%2Fcaddy-l4"
-        wget -O caddy.arm64 ${URL}
-        mv caddy.amd64 Packages/caddy/caddy.amd64
-        rm -rf caddy.amd64
-        mv caddy.arm64 Packages/caddy/caddy.arm64
-        rm -f caddy.arm64
+        go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+        CADDY_L4_TAG=$(git ls-remote --tags --refs https://github.com/mholt/caddy-l4.git | awk -F/ '{print $3}' | sort -V | tail -n1)
+        test -n "${CADDY_L4_TAG}"
+        GOOS=linux GOARCH=amd64 CGO_ENABLED=0 "$(go env GOPATH)/bin/xcaddy" build --with "github.com/mholt/caddy-l4@${CADDY_L4_TAG}" --output Packages/caddy/caddy.amd64
+        GOOS=linux GOARCH=arm64 CGO_ENABLED=0 "$(go env GOPATH)/bin/xcaddy" build --with "github.com/mholt/caddy-l4@${CADDY_L4_TAG}" --output Packages/caddy/caddy.arm64
         
     - name: Commit and Push to Repo
+      if: github.ref == 'refs/heads/main'
       continue-on-error: true
       run: |
         DATE=$(date "+%Y/%m/%d %H:%M:%S")
@@ -71,11 +74,13 @@ jobs:
         git commit -m "AutoUpdate Files to ${DATE}"
 
     - name: Push changes
+      if: github.ref == 'refs/heads/main'
       uses: ad-m/github-push-action@master
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Delete old workflow runs
+      if: github.ref == 'refs/heads/main'
       uses: MajorScruffy/delete-old-workflow-runs@v0.3.0
       env:
         GITHUB_TOKEN: ${{ github.token }}
