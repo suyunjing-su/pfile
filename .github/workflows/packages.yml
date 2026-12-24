@@ -63,15 +63,6 @@ jobs:
         GOOS=linux GOARCH=amd64 CGO_ENABLED=0 "$(go env GOPATH)/bin/xcaddy" build --with "github.com/mholt/caddy-l4@${CADDY_L4_TAG}" --output Packages/caddy/caddy.amd64
         GOOS=linux GOARCH=arm64 CGO_ENABLED=0 "$(go env GOPATH)/bin/xcaddy" build --with "github.com/mholt/caddy-l4@${CADDY_L4_TAG}" --output Packages/caddy/caddy.arm64
 
-    - name: Get Cloudflared FreeBSD
-      run: |
-        CLOUDFLARED_TAG=$(git ls-remote --tags --refs https://github.com/cloudflare/cloudflared.git | awk -F/ '{print $3}' | sort -V | tail -n1)
-        test -n "${CLOUDFLARED_TAG}"
-        git clone --depth 1 --branch "${CLOUDFLARED_TAG}" https://github.com/cloudflare/cloudflared.git cloudflared-src
-        cd cloudflared-src
-        TARGET_OS=freebsd TARGET_ARCH=amd64 CGO_ENABLED=0 make cloudflared
-        mv cloudflared ../Packages/cloudflared-freebsd/cloudflared.freebsd
-
     - name: Commit and Push to Repo
       if: github.ref == 'refs/heads/main'
       continue-on-error: true
